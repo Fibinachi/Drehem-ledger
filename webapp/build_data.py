@@ -199,11 +199,28 @@ def build(archive):
         un = q("SELECT COUNT(*) c, SUM(qty) s FROM transactions WHERE txn_type='unassigned' {TOT} {UR3}").fetchone()
         n_ex_tot = q("SELECT COUNT(*) c FROM transactions WHERE NOT (is_total IS NULL OR is_total = 0) {UR3}").fetchone()["c"] if cfg["filter_totals"] else 0
         n_ex_pre = cur.execute("SELECT COUNT(*) c FROM transactions WHERE king IN (%s)" % ",".join("?" * len(PRE_UR3_KINGS)), PRE_UR3_KINGS).fetchone()["c"] if cfg["exclude_pre_ur3"] else 0
+        # identical lines repeated on the same tablet (same commodity,
+        # quantity, and parties): the measurable floor for clause-split
+        # parse duplication. Larger same-key groups are mostly legitimate
+        # repetition (rosters, recurring rations), not parse errors.
+        dup_groups = q("SELECT COUNT(*) c, COUNT(DISTINCT raw_text) d FROM transactions "
+                       "WHERE 1=1 {TOT} {UR3} GROUP BY pn, commodity, qty, from_eid, to_eid HAVING c>1").fetchall()
+        dup_ident = sum(r["c"] for r in dup_groups if r["d"] == 1)
+        # us2-sa following-year dates from the catalog (e.g. Sulgi 49):
+        # real year formulae, numbered past the reign's end by convention.
+        us2_n = cur.execute("""
+            SELECT COUNT(*) c FROM transactions t JOIN tablets tb ON tb.pn=t.pn
+            WHERE t.is_total=0 AND t.date_source='catalog' AND tb.date_note LIKE ?
+            AND ((t.king='Šulgi' AND t.year>48) OR (t.king='Amar-Suen' AND t.year>9)
+                 OR (t.king='Šū-Suen' AND t.year>9) OR (t.king='Ibbi-Suen' AND t.year>24))""",
+            ['%us2%']).fetchone()["c"]
         summary.update({
             "byUnit": by_unit,
             "unassigned": {"n": un["c"], "qty": un["s"] or 0},
             "excludedTotals": n_ex_tot,
             "excludedPreUr3": n_ex_pre,
+            "dupIdenticalPct": round(100 * dup_ident / n_txn, 1) if n_txn else 0,
+            "us2saN": us2_n,
             "absMin": absmin, "absMax": absmax,
             "rangeLabel": "%s %d – %s %d (Ur III)" % (disp_king(rmin["king"]), rmin["mn"], disp_king(rmax["king"]), rmax["mx"]),
         })

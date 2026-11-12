@@ -520,14 +520,14 @@ function vAuditProv(){
   <ul class="checklist">
     <li><span class="ok">✓</span><span><b>Dating</b> — ${s.datedPct}% of ${fmt(s.transactions)} transactions carry regnal dates (BDTNS catalog join); undated items are flagged, never assumed.</span></li>
     <li><span class="ok">✓</span><span><b>Livestock precision</b> — livestock commodities show Drehem-like round-number precision (3.6–16.3% round), the strongest genuineness signal available.</span></li>
-    <li><span class="ok">✓</span><span><b>Chronology</b> — no impossible months, days, or years in the dated subset.</span></li>
+    <li><span class="ok">✓</span><span><b>Chronology</b> — no impossible months or days in the dated subset. ${s.us2saN ? fmt(s.us2saN) + " rows carry us2-sa following-year dates cataloged past a reign's end (e.g. Šulgi 49); those are a cataloging convention for accession-year formulae, not parse errors." : ""}</span></li>
   </ul></div>
   <div class="panel"><h3>Material findings</h3>
   <ul class="checklist">
     <li><span style="color:var(--red);font-weight:700">✗</span><span><b>Entity tables corrupted</b> — the most-connected "official" is a unit of measure (${esc(META.archive==="umma"?"ban2 (volume)":"bur3 (area)")}). Official-level balances, A/R and A/P aging are disabled in this build; only commodity-level aggregates are shown.</span></li>
     <li><span style="color:var(--amber);font-weight:700">!</span><span><b>${unPct}% of transactions lack a type assignment</b> (${fmt(s.unassigned.n)} of ${fmt(s.transactions)}) and are excluded from income/expense figures.</span></li>
     <li><span style="color:var(--amber);font-weight:700">!</span><span><b>Subtotal lines excluded</b> — ${fmt(s.excludedTotals)} total-lines do not reconcile with line items and are excluded from every aggregate and from the register.</span></li>
-    <li><span style="color:var(--amber);font-weight:700">!</span><span><b>Clause-split duplicates</b> — ~7–10% of rows are duplicate parse outputs from related clauses; collapsing them requires clause-level judgment the parser does not yet make.</span></li>
+    <li><span style="color:var(--amber);font-weight:700">!</span><span><b>Clause-split duplicates</b> — ${s.dupIdenticalPct}% of rows are identical lines repeated on the same tablet (same commodity, quantity, and parties); some are clause-split parse outputs, some are rosters or recurring entries. Collapsing them requires clause-level judgment the parser does not yet make.</span></li>
     <li><span style="color:var(--amber);font-weight:700">!</span><span><b>Converted commodities</b> — grain and field-area volumes are parser-normalized (e.g. bur₃ → sar ×64,800); treat them as normalized, not transcribed, values.</span></li>
     ${s.excludedPreUr3?`<li><span style="color:var(--amber);font-weight:700">!</span><span><b>Period filter</b> — ${fmt(s.excludedPreUr3)} pre-Ur-III transactions excluded; this view covers Ur III kings only.</span></li>`:""}
   </ul></div>
