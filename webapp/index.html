@@ -31,14 +31,16 @@
       <div class="sec">Assurance</div>
       <a href="#/audit" data-r="audit"><span class="ico">🖋️</span><span class="tx">Auditor's Attestation</span></a>
     </div>
-    <div class="side-foot">Reconstructed from 15,745 cuneiform tablets · CDLI</div>
+    <div class="side-foot">Reconstructed from 15,750 cuneiform tablets · CDLI</div>
   </nav>
   <div class="main">
     <div class="topbar">
       <h2 id="viewTitle">Dashboard</h2>
-      <span class="archive-badge">● Drehem · audited</span>
-      <span class="archive-badge pending">○ Umma · in audit</span>
-      <span class="archive-badge pending">○ Girsu · in audit</span>
+      <nav class="archtabs" aria-label="Archive">
+        <a class="atab active" href="index.html">Drehem · audited</a>
+        <a class="atab prov" href="umma.html">Umma · provisional</a>
+        <a class="atab prov" href="girsu.html">Girsu · provisional</a>
+      </nav>
       <span class="spacer"></span>
       <span class="date">Fiscal year-end: Ibbi-Suen 4</span>
     </div>
@@ -55,6 +57,7 @@
 <script src="data/aging_ap.js"></script>
 <script src="data/entities.js"></script>
 <script src="data/chunks.js"></script>
+<script src="data/meta.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

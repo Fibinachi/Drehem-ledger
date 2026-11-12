@@ -23,7 +23,7 @@ GitHub Pages-ready: push this directory and serve.
 | Trial Balance | `data/trial_balance.js`, `data/tb_year.js` |
 | Cash Flow Statement | `data/pl.js` |
 | A/R & A/P Aging | `data/aging.js`, `data/aging_ap.js` |
-| Transaction Register | `data/txn/chunk_*.js` (59,574 txns, lazy-loaded) |
+| Transaction Register | `data/txn/chunk_*.js` (59,586 txns, lazy-loaded) |
 | Auditor's Attestation | static + `data/summary.js` |
 
 Reports support filtering by date range (reign presets), account (commodity),
@@ -33,9 +33,10 @@ counterparty (entity search), and transaction type.
 
 Exported from `ledger/drehem-ledger.db` via `build_data.py`:
 
-- 15,745 tablets · 59,574 transactions · 4,227 entities
+- 15,750 tablets · 59,586 transactions · 4,242 entities
 - Receipts 296,876 head · Disbursements 574,891 head
 - Unreconciled balance 278,015 head (48.4%) — structural, see Audit view
+- 12 grain/flour receipts (32,160 sila) on 5 manually parsed tablets are shown in the register and Chart of Accounts but excluded from the livestock balance (head only).
 
 Re-run `python3 build_data.py` after any database rebuild.
 

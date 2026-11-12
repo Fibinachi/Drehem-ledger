@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ur III Flows — Inflows & Outflows</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12"></script>
+<style>
+  body { font-family: -apple-system, "Segoe UI", sans-serif; margin: 0; background: #1a1a2e; color: #eee; }
+  header { padding: 20px 30px; border-bottom: 1px solid #333; }
+  header h1 { margin: 0; font-size: 1.4em; }
+  header p { margin: 5px 0 0; color: #999; font-size: 0.9em; }
+  #chart { width: 100%; height: 80vh; }
+  .node rect { fill-opacity: .9; shape-rendering: crispEdges; }
+  .node text { fill: #eee; font-size: 11px; }
+  .link { fill: none; stroke-opacity: .35; }
+  .link:hover { stroke-opacity: .6; }
+  .controls { padding: 15px 30px; display: flex; gap: 15px; align-items: center; }
+  .controls select, .controls input { background: #2a2a4e; color: #eee; border: 1px solid #444; padding: 6px 10px; border-radius: 4px; }
+  #tooltip { position: absolute; background: rgba(0,0,0,.9); padding: 8px 12px; border-radius: 4px; font-size: 12px; pointer-events: none; display: none; border: 1px solid #555; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏛️ Ur III State Flows</h1>
+  <p>Inflows and outflows between counterparties across Drehem, Umma, and Girsu · Top 200 flows by volume</p>
+</header>
+<div class="controls">
+  <label>Archive:
+    <select id="archiveFilter" onchange="render()">
+      <option value="">All archives</option>
+      <option value="drehem">Drehem</option>
+      <option value="umma">Umma</option>
+      <option value="girsu">Girsu</option>
+    </select>
+  </label>
+  <label>Min flow:
+    <input type="number" id="minFlow" value="0" onchange="render()" style="width:100px">
+  </label>
+  <span id="stats" style="color:#888;font-size:.85em"></span>
+</div>
+<div id="chart"></div>
+<div id="tooltip"></div>
+<script src="data/flows.js"></script>
+<script>
+const ARCH_COLORS = { drehem: '#e8a838', umma: '#4a9eff', girsu: '#50c878' };
+
+function render() {
+  const arch = document.getElementById('archiveFilter').value;
+  const minF = +document.getElementById('minFlow').value || 0;
+
+  let links = QB_FLOWS.links.filter(l => (!arch || l.archive === arch) && l.value >= minF);
+  // Rebuild node set from filtered links
+  const nodeNames = new Set();
+  links.forEach(l => {
+    nodeNames.add(QB_FLOWS.nodes[l.source].name);
+    nodeNames.add(QB_FLOWS.nodes[l.target].name);
+  });
+  const names = [...nodeNames];
+  const idx = Object.fromEntries(names.map((n, i) => [n, i]));
+  links = links.map(l => ({
+    source: idx[QB_FLOWS.nodes[l.source].name],
+    target: idx[QB_FLOWS.nodes[l.target].name],
+    value: l.value,
+    archive: l.archive
+  }));
+
+  document.getElementById('stats').textContent =
+    `${names.length} counterparties · ${links.length} flows · ${Math.round(links.reduce((s,l)=>s+l.value,0)).toLocaleString()} total units`;
+
+  d3.select('#chart').html('');
+  const w = document.getElementById('chart').clientWidth, h = document.getElementById('chart').clientHeight;
+
+  const sankey = d3.sankey().nodeWidth(15).nodePadding(10).extent([[20, 20], [w - 20, h - 20]]);
+  const graph = sankey({ nodes: names.map(n => ({ name: n })), links: links });
+
+  const svg = d3.select('#chart').append('svg').attr('width', w).attr('height', h);
+  const tip = d3.select('#tooltip');
+
+  svg.append('g').selectAll('path').data(graph.links).join('path')
+    .attr('class', 'link')
+    .attr('d', d3.sankeyLinkHorizontal())
+    .attr('stroke', d => ARCH_COLORS[d.archive] || '#888')
+    .attr('stroke-width', d => Math.max(1, d.width))
+    .on('mouseover', (e, d) => {
+      tip.style('display', 'block')
+        .html(`<b>${d.source.name}</b> → <b>${d.target.name}</b><br>${Math.round(d.value).toLocaleString()} units<br><i>${d.archive}</i>`);
+    })
+    .on('mousemove', e => tip.style('left', (e.pageX + 12) + 'px').style('top', (e.pageY - 10) + 'px'))
+    .on('mouseout', () => tip.style('display', 'none'));
+
+  const node = svg.append('g').selectAll('g').data(graph.nodes).join('g').attr('class', 'node');
+  node.append('rect')
+    .attr('x', d => d.x0).attr('y', d => d.y0)
+    .attr('height', d => Math.max(1, d.y1 - d.y0)).attr('width', d => d.x1 - d.x0)
+    .attr('fill', '#888');
+  node.append('text')
+    .attr('x', d => d.x0 - 6).attr('y', d => (d.y1 + d.y0) / 2)
+    .attr('dy', '0.35em').attr('text-anchor', 'end')
+    .text(d => d.name)
+    .filter(d => d.x0 < w / 2)
+    .attr('x', d => d.x1 + 6).attr('text-anchor', 'start');
+}
+render();
+window.addEventListener('resize', render);
+</script>
+</body>
+</html>

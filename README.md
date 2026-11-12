@@ -8,13 +8,13 @@ Drehem (ancient Puzriš-Dagan) was the central clearinghouse for livestock in th
 
 ## The headline finding
 
-They don't balance, but the gap is partly us, not just them. The digitized record shows far more outflows than inflows, which is consistent with published scholarship (Hilgert): delivery receipts were handed to the deliverers, so the archive preserves disbursements better than receipts. But our own recall test showed the parser itself recovers only 12 of 32 receipt formulae (37.5%) against 16 of 17 disbursement formulae (94.1%), so the measured deficit is substantially a measurement artifact. An earlier ~48% deficit figure has been withdrawn; no deficit percentage will be stated until receipt recall is repaired and the analysis re-run. What the imbalance reliably shows is the combined effect of archival formation and parser asymmetry, which is itself a finding about how much of the inflow record is lost at each stage.
+They don't balance, but the gap is partly us, not just them. The digitized record shows far more outflows than inflows, which is consistent with published scholarship (Hilgert): delivery receipts were handed to the deliverers, so the archive preserves disbursements better than receipts. But our own recall test showed the parser itself recovers only 12 of 32 receipt formulae (37.5%) against 16 of 17 disbursement formulae (94.1%), so the measured deficit is substantially a measurement artifact. An earlier ~48% deficit figure has been withdrawn; no deficit percentage will be stated until receipt recall is repaired and the analysis re-run. What the imbalance reliably shows is the combined effect of archival formation and parser asymmetry, which is itself a finding about how much of the inflow record is lost at each stage. A November 2026 update added 12 receipts on 5 manually parsed tablets (IM202853, IM203542, IM204157, IM206598, IM212750); all 12 are barley/flour, so the livestock balance is unchanged.
 
 ## Key numbers
 
-- **15,745** tablets parsed (93.7% date coverage)
-- **59,574** transactions (38,315 disbursements · 19,639 receipts · 1,620 transfers)
-- **4,227** entities
+- **15,750** tablets parsed (93.7% date coverage)
+- **59,586** transactions (38,315 disbursements · 19,651 receipts · 1,620 transfers)
+- **4,242** entities
 - **296,876** animals received vs **574,891** disbursed
 - **37,711** animals to Nanna's temple account (deity ranking reproduces the Ur III pantheon unprompted)
 
@@ -49,7 +49,7 @@ Negative = missing inflow records (the archival-formation signal), not debt.
 | File | Contents |
 |---|---|
 | `Drehem_Ledger.xlsx` | 7-sheet workbook (download to view) |
-| `ledger.db` | SQLite database — 59,574 transactions, 4,227 entities |
+| `ledger.db` | SQLite database — 59,586 transactions, 4,242 entities |
 | `webapp/` | QuickBooks-style browser app (open `index.html`, no server needed) |
 | `docs/` | Forensic audit report, literature reviews, parser methodology |
 | `scripts/` | Parser, ledger builder, analysis scripts |

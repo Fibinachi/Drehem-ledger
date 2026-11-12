@@ -2,7 +2,7 @@
 
 Status: mapped by the author, 2026-10-25. Not reviewed, endorsed, approved, or accredited by the South Carolina Department of Education, the National Council for the Social Studies, or the Common Core authors. "Aligned to" means the activity in the interface fits the published indicator below. It does not mean any authority reviewed this webapp.
 
-Source data: Ur III Puzris-Dagan (Drehem) archive, 15,745 tablets parsed, 59,574 transactions, from CDLI transliterations, first-pass parser output, subject to philological review. See the Auditor's Attestation in the webapp for qualifications, including the 48.4% unreconciled balance, which is structural: sealed intake receipts were kept by the deliverer as proof of delivery.
+Source data: Ur III Puzris-Dagan (Drehem) archive, 15,750 tablets parsed, 59,586 transactions, from CDLI transliterations, first-pass parser output, subject to philological review. See the Auditor's Attestation in the webapp for qualifications, including the 48.4% unreconciled balance, which is structural: sealed intake receipts were kept by the deliverer as proof of delivery.
 
 Interface: https://fibinachi.github.io/Drehem-ledger/webapp/
 Dashboard charts pushed to main 2026-10-25.

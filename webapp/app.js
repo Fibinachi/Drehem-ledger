@@ -5,7 +5,7 @@
 const META = Object.assign({
   archive:"drehem", title:"Puzriš-Dagan (Drehem)", short:"Drehem",
   sub:"the livestock clearinghouse of the Ur III state",
-  totalTxns:59574, txnPath:"data/txn",
+  totalTxns:59586, txnPath:"data/txn",
   validated:true, hasEntities:true, hasAging:true,
   unitWord:"head", qtyPhrase:"head of livestock",
   presetAllLabel:"All years (Šulgi 26 – Ibbi-Suen 4)", banner:null,
@@ -496,6 +496,7 @@ function vAudit(){
   <div class="panel"><h3>Limitations</h3>
   <ul class="checklist">
     <li><span style="color:var(--amber);font-weight:700">!</span><span>Umma and Girsu provincial archives are first-pass parses under refinement — inter-archive reconciliation is pending.</span></li>
+    <li><span style="color:var(--amber);font-weight:700">!</span><span>Five manually parsed tablets (IM202853, IM203542, IM204157, IM206598, IM212750) add 12 barley/flour receipts (32,160 sila). Grain is shown in the register and Chart of Accounts but excluded from the livestock balance, which is head only.</span></li>
     <li><span style="color:var(--amber);font-weight:700">!</span><span>Namesakes are not fully disambiguated; shared name strings across archives are not proven identities.</span></li>
     <li><span style="color:var(--amber);font-weight:700">!</span><span>All figures derive from published transliterations, taken as given; no independent philological verification has been performed on individual readings.</span></li>
   </ul></div>
