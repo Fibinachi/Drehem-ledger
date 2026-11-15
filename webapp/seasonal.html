@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seasonal Inflows and Outflows: Ur III Ledger, Puzriš-Dagan</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .bar-cell{display:flex;align-items:center;gap:8px}
+  .bar-track{flex:1;height:18px;background:#eef0f2;border-radius:4px;overflow:hidden;min-width:60px}
+  .bar-fill{height:100%;border-radius:4px}
+  .bar-fill.in{background:var(--green)}
+  .bar-fill.out{background:var(--red)}
+  .bar-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:74px}
+  .bar-num .cnt{display:block;font-size:11px;color:var(--muted)}
+  td.net-neg{color:var(--red);font-weight:600}
+  td.net-pos{color:var(--green-dark);font-weight:600}
+  .grain-note{font-size:11.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar">
+    <div class="brand">
+      <div class="logo">🏛️</div>
+      <h1>Ur III Ledger</h1>
+      <p>Puzriš-Dagan · c. 2056–2004 BCE</p>
+    </div>
+    <div class="nav" id="nav">
+      <div class="sec">Home</div>
+      <a href="index.html#/dashboard"><span class="ico">📊</span><span class="tx">Dashboard</span></a>
+      <div class="sec">Accounting</div>
+      <a href="index.html#/chart-of-accounts"><span class="ico">🗂️</span><span class="tx">Chart of Accounts</span></a>
+      <a href="index.html#/general-ledger"><span class="ico">📒</span><span class="tx">General Ledger</span></a>
+      <div class="sec">Reports</div>
+      <a href="index.html#/profit-loss"><span class="ico">📈</span><span class="tx">Profit &amp; Loss</span></a>
+      <a href="index.html#/balance-sheet"><span class="ico">⚖️</span><span class="tx">Balance Sheet</span></a>
+      <a href="index.html#/trial-balance"><span class="ico">🧮</span><span class="tx">Trial Balance</span></a>
+      <a href="index.html#/cash-flow"><span class="ico">💧</span><span class="tx">Cash Flow</span></a>
+      <a href="index.html#/ar-aging"><span class="ico">📥</span><span class="tx">A/R Aging</span></a>
+      <a href="index.html#/ap-aging"><span class="ico">📤</span><span class="tx">A/P Aging</span></a>
+      <a href="index.html#/register"><span class="ico">📜</span><span class="tx">Transaction Register</span></a>
+      <a href="reporting.html"><span class="ico">📅</span><span class="tx">Calendar &amp; Charts</span></a>
+      <a href="seasonal.html" class="active"><span class="ico">🌾</span><span class="tx">Seasonal Chart</span></a>
+      <div class="sec">Assurance</div>
+      <a href="index.html#/audit"><span class="ico">🖋️</span><span class="tx">Auditor's Attestation</span></a>
+    </div>
+    <div class="side-foot">Reconstructed from 15,750 cuneiform tablets · CDLI</div>
+  </nav>
+  <div class="main">
+    <div class="topbar">
+      <h2 id="viewTitle">Seasonal Inflows and Outflows</h2>
+      <span class="spacer"></span>
+      <span class="date">Fiscal year-end: Ibbi-Suen 4</span>
+    </div>
+    <div class="content">
+      <p class="view-sub">Monthly receipts and disbursements at Puzriš-Dagan, in head of livestock.
+      Green is inflow, red is outflow. Built to test whether the flow of animals through the
+      clearinghouse follows the seasons.</p>
+
+      <div class="filters">
+        <div>
+          <label for="scope">Scope</label>
+          <select id="scope"></select>
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <span class="grain-note" id="coverage"></span>
+        </div>
+      </div>
+
+      <div class="cards" id="cards"></div>
+
+      <div class="panel">
+        <h3 id="chartTitle">All years, by month</h3>
+        <p class="desc">Bars are scaled to the largest monthly quantity in the current view.
+        Quantities are head of livestock. Transfers are internal moves and are listed separately, not plotted.</p>
+        <table class="rep">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th class="num">Inflows (receipts)</th>
+              <th class="num">Outflows (disbursements)</th>
+              <th class="num">Net</th>
+              <th class="num">Transfers (not plotted)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <p class="grain-note" id="grainNote"></p>
+      </div>
+
+      <div class="panel">
+        <h3>Reading the chart</h3>
+        <p class="desc" id="reading"></p>
+      </div>
+
+      <div class="panel">
+        <h3>Caveats and reconciliation</h3>
+        <div class="note" id="caveats"></div>
+        <p class="desc">Full monthly numbers, including the grain receipts and the excluded
+        transactions, are in <a href="monthly-aggregates.csv">monthly-aggregates.csv</a>.
+        Aggregates were built from ledger/drehem-ledger.db by webapp/build_seasonal.py.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="data/seasonal.js"></script>
+<script>
+(function(){
+  var S = window.SEASONAL;
+  var fmt = function(n){ return n.toLocaleString("en-US"); };
+  var MONTHS = [];
+  for (var m = 1; m <= 12; m++) MONTHS.push(m);
+
+  var scopeSel = document.getElementById("scope");
+  var opt = document.createElement("option");
+  opt.value = "ALL";
+  opt.textContent = "All years (seasonal aggregate)";
+  scopeSel.appendChild(opt);
+  S.selector_years.forEach(function(y){
+    var o = document.createElement("option");
+    o.value = y.king + " " + y.year;
+    o.textContent = y.king + " year " + y.year;
+    scopeSel.appendChild(o);
+  });
+  scopeSel.value = "ALL";
+  scopeSel.addEventListener("change", render);
+
+  function monthData(scope){
+    if (scope === "ALL") return S.monthly_livestock;
+    return S.monthly_by_year_livestock[scope] || null;
+  }
+  function monthDataFull(scope){
+    if (scope === "ALL") return S.monthly_all_years;
+    return S.monthly_by_year[scope] || null;
+  }
+  function totalsFor(scope){
+    if (scope === "ALL") return S.totals;
+    return S.year_totals[scope] || {};
+  }
+
+  function render(){
+    var scope = scopeSel.value;
+    var data = monthData(scope);
+    var dataFull = monthDataFull(scope);
+    var totals = totalsFor(scope);
+    if (!data) return;
+
+    var maxQty = 0, totIn = 0, totOut = 0, totInN = 0, totOutN = 0, totTr = 0, totTrN = 0, totTx = 0;
+    MONTHS.forEach(function(m){
+      var v = data[m];
+      maxQty = Math.max(maxQty, v.receipt[1], v.disbursement[1]);
+      totIn += v.receipt[1]; totInN += v.receipt[0];
+      totOut += v.disbursement[1]; totOutN += v.disbursement[0];
+      totTr += v.transfer[1]; totTrN += v.transfer[0];
+      totTx += v.receipt[0] + v.disbursement[0] + v.transfer[0];
+    });
+
+    var title = scope === "ALL" ? "All years, by month" : scope + ", by month";
+    document.getElementById("chartTitle").textContent = title;
+
+    var net = totIn - totOut;
+    var cards = [
+      {lbl: "Inflows, livestock", val: fmt(totIn) + " head", sub: fmt(totInN) + " receipts", cls: "green"},
+      {lbl: "Outflows, livestock", val: fmt(totOut) + " head", sub: fmt(totOutN) + " disbursements", cls: "red"},
+      {lbl: "Net (in minus out)", val: (net >= 0 ? "+" : "") + fmt(net) + " head", sub: "outflows exceed inflows in this view", cls: net >= 0 ? "green" : "red"},
+      {lbl: "Transactions charted", val: fmt(totTx), sub: "dated to a month, livestock", cls: "blue"},
+      {lbl: "Transfers (not plotted)", val: fmt(totTr) + " head", sub: fmt(totTrN) + " internal moves", cls: "blue"}
+    ];
+    document.getElementById("cards").innerHTML = cards.map(function(c){
+      return '<div class="card"><div class="lbl">' + c.lbl + '</div><div class="val ' + c.cls + '">' +
+        c.val + '</div><div class="sub">' + c.sub + '</div></div>';
+    }).join("");
+
+    var grainInView = 0, grainInViewN = 0;
+    MONTHS.forEach(function(m){
+      var g = (scope === "ALL") ? S.grain_by_month[m] : [0, 0];
+      if (scope !== "ALL") {
+        var full = dataFull[m];
+        var lv = data[m];
+        g = [full.receipt[0] - lv.receipt[0], full.receipt[1] - lv.receipt[1]];
+      }
+      grainInView += g[1]; grainInViewN += g[0];
+    });
+
+    var tb = document.getElementById("tbody");
+    tb.innerHTML = MONTHS.map(function(m){
+      var v = data[m];
+      var name = S.month_names[String(m)];
+      var inPct = maxQty ? (v.receipt[1] / maxQty * 100) : 0;
+      var outPct = maxQty ? (v.disbursement[1] / maxQty * 100) : 0;
+      var mNet = v.receipt[1] - v.disbursement[1];
+      var netCls = mNet >= 0 ? "net-pos" : "net-neg";
+      var grain = (scope === "ALL") ? S.grain_by_month[m] : [dataFull[m].receipt[0] - v.receipt[0], dataFull[m].receipt[1] - v.receipt[1]];
+      var grainTag = grain[1] > 0 ? '<div class="grain-note">plus ' + fmt(grain[1]) + ' sila grain, not plotted</div>' : '';
+      return '<tr><td><strong>' + m + '. ' + name + '</strong></td>' +
+        '<td><div class="bar-cell"><div class="bar-track"><div class="bar-fill in" style="width:' + inPct.toFixed(1) + '%"></div></div>' +
+        '<div class="bar-num">' + fmt(v.receipt[1]) + '<span class="cnt">' + fmt(v.receipt[0]) + ' receipts</span></div></div>' + grainTag + '</td>' +
+        '<td><div class="bar-cell"><div class="bar-track"><div class="bar-fill out" style="width:' + outPct.toFixed(1) + '%"></div></div>' +
+        '<div class="bar-num">' + fmt(v.disbursement[1]) + '<span class="cnt">' + fmt(v.disbursement[0]) + ' disbursements</span></div></div></td>' +
+        '<td class="num ' + netCls + '">' + (mNet >= 0 ? "+" : "") + fmt(mNet) + '</td>' +
+        '<td class="num">' + fmt(v.transfer[1]) + '<span class="cnt" style="display:block;font-size:11px;color:var(--muted)">' + fmt(v.transfer[0]) + ' transfers</span></td></tr>';
+    }).join("");
+    tb.innerHTML += '<tr class="total"><td>Total</td>' +
+      '<td class="num">' + fmt(totIn) + ' head (' + fmt(totInN) + ')</td>' +
+      '<td class="num">' + fmt(totOut) + ' head (' + fmt(totOutN) + ')</td>' +
+      '<td class="num ' + (net >= 0 ? "net-pos" : "net-neg") + '">' + (net >= 0 ? "+" : "") + fmt(net) + '</td>' +
+      '<td class="num">' + fmt(totTr) + ' head (' + fmt(totTrN) + ')</td></tr>';
+
+    document.getElementById("grainNote").textContent =
+      "Grain and flour receipts are measured in sila, not head, so they are not plotted. " +
+      "In this view they total " + fmt(grainInViewN) + " receipts and " + fmt(grainInView) +
+      " sila. Across the whole ledger they are 12 receipts and 32,160 sila.";
+
+    var cov;
+    if (scope === "ALL") {
+      cov = "Charted in the bars: " + fmt(totTx) + " of 59,586 transactions. Inflows shown are livestock only: 258,851 of 296,876 head. Outflows shown: 486,861 of 574,891 head.";
+    } else {
+      var t = totals;
+      var allN = (t.receipt ? t.receipt[0] : 0) + (t.disbursement ? t.disbursement[0] : 0) + (t.transfer ? t.transfer[0] : 0);
+      var allR = t.receipt ? t.receipt[1] : 0;
+      var allD = t.disbursement ? t.disbursement[1] : 0;
+      var datedN = 0;
+      MONTHS.forEach(function(m){
+        var f = dataFull[m];
+        datedN += f.receipt[0] + f.disbursement[0] + f.transfer[0];
+      });
+      cov = "Charted in the bars: " + fmt(totTx) + " of " + fmt(allN) + " transactions in " + scope +
+        " (" + fmt(datedN) + " have a month recorded; the rest do not). Inflows shown: " + fmt(totIn) + " of " + fmt(allR) + " head. Outflows shown: " +
+        fmt(totOut) + " of " + fmt(allD) + " head.";
+    }
+    document.getElementById("coverage").textContent = cov;
+
+    var peakIn = 1, peakOut = 1, lowIn = 1, netPos = 0;
+    MONTHS.forEach(function(m){
+      if (data[m].receipt[1] > data[peakIn].receipt[1]) peakIn = m;
+      if (data[m].disbursement[1] > data[peakOut].disbursement[1]) peakOut = m;
+      if (data[m].receipt[1] < data[lowIn].receipt[1]) lowIn = m;
+      if (data[m].receipt[1] > data[m].disbursement[1]) netPos++;
+    });
+    var netSentence = netPos === 0
+      ? "Outflows exceed inflows in every month, which is expected: receipts mostly record animals arriving from outside, while disbursements include animals the office passed on to officials, institutions, and the cult, so the archive is a net disburser by design, not by loss."
+      : "Inflows exceed outflows in " + netPos + " of the 12 months. Receipts mostly record animals arriving from outside, while disbursements include animals the office passed on to officials, institutions, and the cult, so the archive is a net disburser over the year as a whole.";
+    document.getElementById("reading").textContent =
+      "In this view the largest inflow month is " + S.month_names[String(peakIn)] + " (" + fmt(data[peakIn].receipt[1]) +
+      " head) and the largest outflow month is " + S.month_names[String(peakOut)] + " (" + fmt(data[peakOut].disbursement[1]) +
+      " head). The quietest inflow month is " + S.month_names[String(lowIn)] + " (" + fmt(data[lowIn].receipt[1]) +
+      " head). " + netSentence;
+
+    var ex = S.excluded_totals;
+    document.getElementById("caveats").innerHTML =
+      "<strong>Coverage.</strong> The monthly chart covers only transactions whose tablet records a month: " +
+      "53,748 of 59,586 transactions (90.2 percent). Excluded are " + fmt(ex.receipt[0] + ex.disbursement[0] + ex.transfer[0]) +
+      " transactions with no month recorded, carrying " + fmt(ex.receipt[1]) + " head of receipts and " +
+      fmt(ex.disbursement[1]) + " head of disbursements. Of those, " +
+      fmt(S.excluded_no_month.year_no_month.receipt[0] + S.excluded_no_month.year_no_month.disbursement[0] + S.excluded_no_month.year_no_month.transfer[0]) +
+      " transactions do carry a year but no month, and " +
+      fmt(S.excluded_no_month.no_date_at_all.receipt[0] + S.excluded_no_month.no_date_at_all.disbursement[0] + S.excluded_no_month.no_date_at_all.transfer[0]) +
+      " carry no date at all. One disbursement of 6 head has no tablet row in the database. " +
+      "The seasonal pattern is therefore drawn from the dated 90 percent, not the whole archive.<br><br>" +
+      "<strong>Units.</strong> Bars are head of livestock. The ledger receipt total of 329,036 also includes " +
+      "32,160 sila of grain and flour on 12 receipts, which are listed separately and not plotted, because sila " +
+      "and head are different units. Livestock receipts total 296,876 head.<br><br>" +
+      "<strong>Months.</strong> Month numbers follow the Reichskalender order used in the ledger build " +
+      "(1 maš-da-gu7 through 12 še-sag11-ku5). Local month names varied by city, and the intercalary month " +
+      "diri has no tablets in this data. Month 0 in the database means no month recorded.<br><br>" +
+      "<strong>Reconciliation.</strong> Monthly receipts plus excluded receipts equal the ledger total: " +
+      "276,971 + 52,065 = 329,036. Monthly disbursements plus excluded disbursements equal 574,891 " +
+      "(486,861 + 88,030, including the 6 head with no tablet row). Amar-Suen year 5 reconciles exactly: " +
+      "receipts 25,418, disbursements 54,351, transfers 4,264. Quantities are reconstructed from surviving " +
+      "records, not independently verified economic events.";
+  }
+  render();
+})();
+</script>
+</body>
+</html>

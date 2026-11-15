@@ -1,0 +1,1 @@
+window.REGISTER_Sulgi_32 = {"12|20": [[32376, "P126765", "d", "udu", 1, "u6-nar", "a2-bi2-li2-a,maszkim,szul-gi-si2-im-tum", 0, "𒀸 𒇻 𒅆𒆦𒈜", 1], [32377, "P126765", "d", "gu4", 1, "i-di3-esz18-dar", "a2-bi2-li2-a,maszkim,szul-gi-si2-im-tum", 1, "𒀸 𒄞 𒀭 𒈹 𒀕 𒆠", 1]]};

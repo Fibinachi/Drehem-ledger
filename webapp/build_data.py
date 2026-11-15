@@ -11,7 +11,7 @@ Provincial archives (Umma/Girsu) apply forensic-screening requirements:
 """
 import sqlite3, json, os, math, argparse
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = os.path.expanduser("~/workspace/drehem-ledger")
 
 # --- canonical king mapping (Ur III) ---
 KINGS = {
@@ -84,7 +84,7 @@ UNIT_SHORT = {"head": "head", "sila3": "sila", "sar": "sar", "count": "count",
 
 ARCHIVES = {
     "drehem": {
-        "db": "ledger.db", "out": "webapp/data",
+        "db": "ledger/drehem-ledger.db", "out": "webapp/data",
         "title": "Puzriš-Dagan (Drehem)", "short": "Drehem",
         "sub": "the livestock clearinghouse of the Ur III state",
         "validated": True, "has_entities": True, "has_aging": True,
@@ -92,7 +92,7 @@ ARCHIVES = {
         "unit_word": "head", "qty_phrase": "head of livestock",
     },
     "umma": {
-        "db": "archives/umma/umma-ledger.db", "out": "webapp/data/umma",
+        "db": "sources/umma-ledger/umma-ledger.db", "out": "webapp/data/umma",
         "title": "Umma", "short": "Umma",
         "sub": "provincial administration — grain, labor, livestock & land",
         "validated": False, "has_entities": False, "has_aging": False,
@@ -100,7 +100,7 @@ ARCHIVES = {
         "unit_word": "units", "qty_phrase": "mixed units",
     },
     "girsu": {
-        "db": "archives/girsu/girsu-ledger.db", "out": "webapp/data/girsu",
+        "db": "sources/girsu-ledger/girsu-ledger.db", "out": "webapp/data/girsu",
         "title": "Girsu", "short": "Girsu",
         "sub": "provincial administration — grain, labor, livestock & land",
         "validated": False, "has_entities": False, "has_aging": False,

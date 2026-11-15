@@ -113,10 +113,10 @@ fig.text(0.5, 0.905,
          'Annual livestock flows through Puzriš-Dagan (Drehem), the Ur III state\u2019s central clearinghouse  \u00b7  c. 2070\u20132025 BCE',
          ha='center', fontsize=12, color='#6B5B45', style='italic')
 
-# Honest deficit note
+# Deficit note — no percentage stated (withdrawn; receipt recall unrepaired)
 fig.text(0.02, 0.02,
-         'Note: outflows exceed inflows by ~48%. This is a filing pattern, not fraud \u2014 sealed intake receipts were kept\n'
-         'by the deliverer as proof of delivery (Widell 2020, Orient 55), so they never entered Drehem\u2019s archive.',
+         'Note: outflows exceed inflows. Part of the gap is a filing pattern \u2014 sealed intake receipts were kept\n'
+         'by the deliverer as proof of delivery (Widell 2020, Orient 55) \u2014 and part is the parser\u2019s lower receipt recall.',
          ha='left', va='bottom', fontsize=9, color='#6B5B45', style='italic')
 
 # Source line

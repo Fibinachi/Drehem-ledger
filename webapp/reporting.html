@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar and Charts: Ur III Ledger, Puzriš-Dagan</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .cal-layout{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start}
+  @media(max-width:860px){.cal-layout{grid-template-columns:1fr}}
+  .cal-nav{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow-y:auto}
+  .reign-h{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 0 4px}
+  .year-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+  .year-btn{display:block;width:100%;text-align:center;background:none;border:1px solid transparent;padding:5px 2px;font-size:12.5px;cursor:pointer;border-radius:4px;color:var(--ink)}
+  .year-btn:hover{background:#f4f5f7}
+  .year-btn.active{background:#e8f5e9;font-weight:700;color:var(--green-dark);border-color:#c8e6c9}
+  .year-btn.all{grid-column:1 / -1;text-align:left;padding:7px 10px;font-size:13px}
+  .month-btn{display:block;width:100%;text-align:left;background:none;border:1px solid transparent;padding:6px 10px;font-size:13px;cursor:pointer;border-radius:4px;color:var(--ink)}
+  .month-btn:hover{background:#f4f5f7}
+  .month-btn.active{background:#e8f5e9;font-weight:700;color:var(--green-dark);border-color:#c8e6c9}
+  .month-btn .mt{float:right;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .month-btn.active .mt{color:var(--green-dark)}
+  .stack{display:flex;height:18px;border-radius:4px;overflow:hidden;background:#eef0f2;min-width:60px}
+  .stack .seg{height:100%}
+  .bar-cell{display:flex;align-items:center;gap:8px}
+  .bar-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:74px}
+  .bar-num .cnt{display:block;font-size:11px;color:var(--muted)}
+  td.net-neg{color:var(--red);font-weight:600}
+  td.net-pos{color:var(--green-dark);font-weight:600}
+  .grain-note{font-size:11.5px;color:var(--muted)}
+  .clickable-row{cursor:pointer}
+  .clickable-row:hover td{background:#f4f9f4}
+  tr.sel-row td{background:#e8f5e9}
+  .day-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+  .day-cell{border:1px solid var(--border);border-radius:6px;padding:7px 8px;min-height:84px;cursor:pointer;background:#fff}
+  .day-cell:hover{border-color:var(--green)}
+  .day-cell.empty{background:#fafbfc}
+  .day-cell.sel{border-color:var(--green-dark);box-shadow:0 0 0 1px var(--green-dark)}
+  .day-cell .dnum{font-weight:700;font-size:13px}
+  .day-cell .din{color:var(--green-dark);font-size:12px}
+  .day-cell .dout{color:var(--red);font-size:12px}
+  .day-cell .dnone{font-size:11px;color:var(--muted)}
+  .day-cell .dcnt{font-size:11px;color:var(--muted)}
+  .legend .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+  @font-face{font-family:"Noto Sans Cuneiform";src:url("fonts/noto-sans-cuneiform-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+  .cun{font-family:"Noto Sans Cuneiform",sans-serif}
+  .gloss{font-size:11.5px;color:var(--muted)}
+  .gloss.unverified{font-style:italic}
+  #landing{min-height:100vh;background:#f4f1ea;color:#2b2b2b;overflow-x:hidden}
+  .landing-inner{max-width:1100px;margin:0 auto;padding:28px 20px 40px;text-align:center}
+  .photo-wrap{position:relative;max-width:1000px;margin:0 auto}
+  .photo-wrap img{display:block;width:100%;height:auto;border-radius:8px}
+  #zigHotspot{position:absolute;left:22%;top:17%;width:55%;height:12%;background:transparent;border:2px solid transparent;border-radius:8px;cursor:pointer;padding:0}
+  #zigHotspot:hover,#zigHotspot:focus-visible{border-color:#fff;outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 18px rgba(255,255,255,.9)}
+  #animLayer{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:5}
+  .anim-tablet{position:absolute;width:34px;height:26px;display:flex;align-items:center;justify-content:center;background:#c9a876;border:1px solid #a8875a;border-radius:4px;color:#3a2c14;font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform 1.1s ease-in,opacity 1.1s ease-in}
+  .anim-chip{position:absolute;background:#fff;border:1px solid #c8e6c9;border-radius:4px;padding:2px 6px;font-size:11px;color:#1b5e20;box-shadow:0 1px 4px rgba(0,0,0,.2);white-space:nowrap;transition:transform 1s ease-in,opacity 1s ease-in}
+  .landing-title{font-size:26px;margin:18px 0 4px}
+  .landing-sub{font-size:14px;color:#555;margin:0 0 14px}
+  .enter-link{display:inline-block;font-size:16px;font-weight:700;color:#227a15;background:#e8f5e9;border:1px solid #c8e6c9;border-radius:6px;padding:10px 18px;cursor:pointer;text-decoration:none}
+  .enter-link:hover{background:#d7ecd8}
+  .photo-credit{font-size:11.5px;color:#777;margin-top:16px}
+  .photo-credit a{color:#555}
+  .period-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 6px}
+  .period-label:first-child{margin-top:0}
+  .stack.mini{height:6px;border-radius:2px;min-width:0}
+  .day-mini{margin-top:6px}
+  .day-mini .stack.mini{margin-top:2px}
+  .day-cell .dnum .cun{font-weight:400;margin-left:4px}
+  .left-totals{background:#f4f9f4;border:1px solid #c8e6c9;border-radius:6px;padding:10px 12px;margin-bottom:12px;font-size:12.5px}
+  .left-totals .lt-title{font-weight:700;margin-bottom:4px}
+  .left-totals .lt-row{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+  .claim{border-top:1px solid var(--border);padding:14px 0}
+  .claim:first-child{border-top:none}
+  .claim .verdict{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+  .claim .verdict.ruled{color:var(--red)}
+  .claim .verdict.confirmed{color:var(--green-dark)}
+  .claim .verdict.supported{color:var(--green-dark)}
+  .claim h4{margin:6px 0 4px;font-size:14px}
+  .claim p{margin:4px 0;font-size:13px}
+  .claim .lbl{font-weight:700}
+  .orig-atf{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+  .orig-cun{font-size:15px}
+</style>
+</head>
+<body>
+<div id="landing">
+  <div class="landing-inner">
+    <div class="photo-wrap">
+      <img src="images/ziggurat-ur.jpg" alt="The Ziggurat of Ur, Iraq, photographed in 2005">
+      <button id="zigHotspot" type="button" aria-label="Enter the calendar: click the top of the ziggurat"></button>
+      <div id="animLayer" aria-hidden="true"></div>
+    </div>
+    <h1 class="landing-title">The Drehem Ledger: Calendar and Charts</h1>
+    <p class="landing-sub">Puzriš-Dagan, c. 2056-2004 BCE. Click the top of the ziggurat to enter, or use the link below.</p>
+    <button id="enterLink" class="enter-link" type="button">Enter the calendar</button>
+    <p class="photo-credit">Photo: The Ziggurat of Ur, Iraq, 2005. Photograph by Hardnfast, Wikimedia Commons, CC BY 3.0.
+    <a href="https://commons.wikimedia.org/wiki/File:Ancient_ziggurat_at_Ali_Air_Base_Iraq_2005.jpg">Source file</a>.
+    The ziggurat is the staged brick platform at Ur; the ledger was written in its shadow.</p>
+  </div>
+</div>
+<div class="app" id="app" hidden>
+  <nav class="sidebar">
+    <div class="brand">
+      <div class="logo">🏛️</div>
+      <h1>Ur III Ledger</h1>
+      <p>Puzriš-Dagan · c. 2056–2004 BCE</p>
+    </div>
+    <div class="nav" id="nav">
+      <div class="sec">Home</div>
+      <a href="index.html#/dashboard"><span class="ico">📊</span><span class="tx">Dashboard</span></a>
+      <div class="sec">Accounting</div>
+      <a href="index.html#/chart-of-accounts"><span class="ico">🗂️</span><span class="tx">Chart of Accounts</span></a>
+      <a href="index.html#/general-ledger"><span class="ico">📒</span><span class="tx">General Ledger</span></a>
+      <div class="sec">Reports</div>
+      <a href="index.html#/profit-loss"><span class="ico">📈</span><span class="tx">Profit &amp; Loss</span></a>
+      <a href="index.html#/balance-sheet"><span class="ico">⚖️</span><span class="tx">Balance Sheet</span></a>
+      <a href="index.html#/trial-balance"><span class="ico">🧮</span><span class="tx">Trial Balance</span></a>
+      <a href="index.html#/cash-flow"><span class="ico">💧</span><span class="tx">Cash Flow</span></a>
+      <a href="index.html#/ar-aging"><span class="ico">📥</span><span class="tx">A/R Aging</span></a>
+      <a href="index.html#/ap-aging"><span class="ico">📤</span><span class="tx">A/P Aging</span></a>
+      <a href="index.html#/register"><span class="ico">📜</span><span class="tx">Transaction Register</span></a>
+      <a href="reporting.html" class="active"><span class="ico">📅</span><span class="tx">Calendar &amp; Charts</span></a>
+      <a href="seasonal.html"><span class="ico">🌾</span><span class="tx">Seasonal Chart</span></a>
+      <div class="sec">Assurance</div>
+      <a href="index.html#/audit"><span class="ico">🖋️</span><span class="tx">Auditor's Attestation</span></a>
+    </div>
+    <div class="side-foot">Reconstructed from 15,750 cuneiform tablets · CDLI</div>
+  </nav>
+  <div class="main">
+    <div class="topbar">
+      <h2 id="viewTitle">Calendar and Charts</h2>
+      <span class="spacer"></span>
+      <span class="date">Fiscal year-end: Ibbi-Suen 4</span>
+    </div>
+    <div class="content">
+      <p class="view-sub">A QuickBooks-style reporting view of the ledger. Pick a year on the left to see
+      that year's chart and calendar. Pick a month to see its totals, its inventory statement, and its
+      days. Pick a day to see that day's chart and register. Green is inflow, red is outflow, and each
+      bar is stacked by material so the composition is visible.</p>
+
+      <div class="cal-layout">
+        <div class="panel cal-nav">
+          <h3>Calendar</h3>
+          <div id="leftMonthTotals"></div>
+          <div id="yearList"></div>
+          <div class="reign-h">Months</div>
+          <div id="monthList"></div>
+          <p class="grain-note" id="navNote"></p>
+        </div>
+
+        <div>
+          <div class="cards" id="cards"></div>
+
+          <div class="panel">
+            <h3 id="chartTitle">All years, by month</h3>
+            <p class="desc">Bars are scaled to the largest monthly quantity in the current view.
+            Quantities are head of livestock. Transfers are internal moves and are listed separately, not plotted.
+            Click a month row to open that month.</p>
+            <div class="legend" id="legend"></div>
+            <table class="rep">
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th class="num">Inflows (receipts)</th>
+                  <th class="num">Outflows (disbursements)</th>
+                  <th class="num">Net</th>
+                  <th class="num">Transfers (not plotted)</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+            <p class="grain-note" id="grainNote"></p>
+          </div>
+
+          <div class="panel" id="monthPanel" hidden>
+            <h3 id="monthTitle"></h3>
+            <p class="desc" id="monthSub"></p>
+            <div id="monthBody"></div>
+          </div>
+
+          <div class="panel" id="dayPanel" hidden>
+            <h3 id="dayTitle"></h3>
+            <p class="desc" id="daySub"></p>
+            <div id="dayBody"></div>
+          </div>
+
+          <div class="panel">
+            <h3>Caveats and reconciliation</h3>
+            <div class="note" id="caveats"></div>
+            <p class="desc">Full numbers are in <a href="daily-aggregates.csv">daily-aggregates.csv</a>,
+            <a href="monthly-groups.csv">monthly-groups.csv</a>, <a href="inventory.csv">inventory.csv</a>, and
+            <a href="monthly-aggregates.csv">monthly-aggregates.csv</a>. Aggregates were built from
+            ledger/drehem-ledger.db by webapp/build_calendar.py and webapp/build_seasonal.py.</p>
+          </div>
+
+          <div class="panel" id="claimsPanel">
+            <h3>Claims and evidence</h3>
+            <p class="desc">Each entry names who said it, what they said, the data that tests it, and the verdict.
+            Verdicts are ours, from the ledger, unless the entry says otherwise.</p>
+
+            <div class="claim">
+              <span class="verdict ruled">Ruled out</span>
+              <h4>The Amar-Suen year 5 peak reflects internal transfers and recording patterns</h4>
+              <p><span class="lbl">Who said it.</span> Yunhao Li, Yale Assyriology PhD student, personal communication by email, November 13, 2026 (Cc Gojko Barjamovic), pointing to Liu 2017.</p>
+              <p><span class="lbl">Published source for the peak and the monthly accounts.</span> Liu, Changyu. 2017. Organization, Administrative Practices and Written Documentation in Mesopotamia during the Ur III Period (c. 2112-2004 BC): A Case Study of Puzriš-Dagan in the Reign of Amar-Suen. KEF 3. Münster: Ugarit-Verlag. ISBN 9783868352269. Dissertation: Heidelberg, June 2015. Liu pp. 163-174 lists the ki-bi gi4-a accounts.</p>
+              <p><span class="lbl">The data.</span> Internal transfers in the ledger, by head: Amar-Suen year 4 = 5,300, year 5 = 4,264, year 6 = 7,083. Transfers were lowest in the peak year, so they cannot explain the spike.</p>
+              <p><span class="lbl">Caveat.</span> The parser's transfer label may miss moves recorded as separate receipt and disbursement tablets, and Li's wider point about uneven receipt survival stands.</p>
+            </div>
+
+            <div class="claim">
+              <span class="verdict ruled">Ruled out</span>
+              <h4>Disbursements always exceed receipts by a roughly fixed ratio</h4>
+              <p><span class="lbl">Who said it.</span> Our working hypothesis, tested against the ledger, November 13, 2026. Not a published claim.</p>
+              <p><span class="lbl">The data.</span> Disbursement to receipt ratio across the Amar-Suen years runs 1.14x to 7.94x: year 1, 7.94; year 2, 2.97; year 3, 2.63; year 4, 1.91; year 5, 2.14; year 6, 1.14; year 7, 2.39; year 8, 1.68; year 9, 4.28. Fourteen king-years have receipts exceeding disbursements, for example Šulgi 33, receipts 18,192 against disbursements 1,592, and Ibbi-Suen 3, receipts 6,002 against disbursements 22.</p>
+              <p><span class="lbl">Verdict.</span> The 1.75x overall figure is an average, not a constant.</p>
+              <p><span class="lbl">Caveat.</span> The parser's lower receipt recall inflates the ratio.</p>
+            </div>
+
+            <div class="claim">
+              <span class="verdict ruled">Ruled out in its simple form</span>
+              <h4>Surviving receipts are sealed more often than disbursements (pre-prepared bill hypothesis)</h4>
+              <p><span class="lbl">Who said it.</span> Our own hypothesis, November 13, 2026. Not published.</p>
+              <p><span class="lbl">The data.</span> Receipt-only tablets, 15.5 percent sealed; disbursement-only tablets, 14.8 percent sealed. No meaningful difference. Sealed means the tablet's ATF carries a seal impression line. Receipt-only means the tablet carries receipts and no disbursements; disbursement-only means it carries disbursements and no receipts.</p>
+              <p><span class="lbl">Qualification.</span> The refined version of the hypothesis predicts identical seal rates, so the seal test cannot touch that version.</p>
+            </div>
+
+            <div class="claim">
+              <span class="verdict confirmed">Confirmed, not disproved</span>
+              <h4>Only about a third of a monthly account's animals survive in the daily tablets</h4>
+              <p><span class="lbl">Who said it.</span> Hilgert, Markus. 2003. Drehem Administrative Documents from the Reign of Amar-Suena. Cuneiform Texts from the Ur III Period in the Oriental Institute, Vol. 2. Oriental Institute Publications 121. Chicago: The Oriental Institute of the University of Chicago. Hilgert p. 60: only about 36 percent of a monthly account's animals are accounted for in surviving daily tablets. <a href="https://isac-assets.s3.amazonaws.com/isac-publications/OIP121.pdf">Free full text (OIP 121)</a>. CDLI bibtex key Hilgert2003OIP121.</p>
+              <p><span class="lbl">The data.</span> Amar-Suen year 6, month 11, monthly ki-bi gi4-a account P598918: grand total 1,648 animals, of which 650 are documented in the 35 surviving daily i3-dab5 transfer tablets (39.5 percent) and 998 are missing (60.5 percent). P598918 is not in this ledger; it was published in CDLJ 2025:1, after the ledger's ATF was cut. Source for the figures: CDLJ 2025:1, Table 1. <a href="https://cdli.earth/P598918">CDLI P598918</a>. The ledger's own daily totals for the same month are 72 receipts, 719 head, and 188 disbursements, 1,527 head.</p>
+              <p><span class="lbl">Verdict.</span> Confirmation. Our monthly-account example lands at 39.5 percent, close to Hilgert's 36 percent.</p>
+            </div>
+
+            <div class="claim">
+              <span class="verdict supported">Supported, not disproved</span>
+              <h4>The receipt left with the recipient by design, so the receipt gap is design, not loss</h4>
+              <p><span class="lbl">Who said it.</span> Widell, Magnus. "Ur III Economy and Bureaucracy." Orient 55 (2020), 117-154. <a href="https://doi.org/10.5356/orient.55.117">DOI 10.5356/orient.55.117</a>.</p>
+              <p><span class="lbl">The data.</span> Receipts survive at a lower rate by design, and the monthly totals confirm the scale of the gap: the ledger's receipts total 329,036 against disbursements of 574,891, and the monthly-account check in the entry above puts the missing share at about three fifths for one month.</p>
+              <p><span class="lbl">Verdict.</span> Supported. The ledger's shape fits a system in which the receipt traveled with the delivery as proof and stayed with the recipient.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="data/calendar.js"></script>
+<script>
+(function(){
+  var C = window.CALENDAR;
+  var fmt = function(n){ return n.toLocaleString("en-US"); };
+  var esc = function(s){
+    if (s === null || s === undefined) return "not recorded";
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  };
+  var MONTHS = [];
+  for (var m = 1; m <= 12; m++) MONTHS.push(m);
+  var KING_ORDER = ["Šulgi", "Amar-Suen", "Šū-Suen", "Ibbi-Suen"];
+  var TYPE_LABEL = {r: "receipt", d: "disbursement", t: "transfer"};
+
+  function roman(n){
+    var table = [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+    var out = "";
+    table.forEach(function(pair){
+      while (n >= pair[0]){ out += pair[1]; n -= pair[0]; }
+    });
+    return out;
+  }
+
+  function cunNum(n){
+    var ASH = ["", String.fromCodePoint(0x12038), String.fromCodePoint(0x12400),
+      String.fromCodePoint(0x12401), String.fromCodePoint(0x12402), String.fromCodePoint(0x12403),
+      String.fromCodePoint(0x12404), String.fromCodePoint(0x12405), String.fromCodePoint(0x12406),
+      String.fromCodePoint(0x12407)];
+    var U = String.fromCodePoint(0x1230B);
+    var tens = Math.floor(n / 10), ones = n % 10, s = "";
+    for (var i = 0; i < tens; i++) s += U;
+    if (ones > 0) s += ASH[ones];
+    return s;
+  }
+
+  function monthLabelHTML(m){
+    var lab = C.month_labels[String(m)];
+    var s = '<span class="cun">' + esc(lab.cun) + '</span> ' + esc(lab.trans);
+    if (lab.gloss_ok && lab.gloss){
+      s += ' <span class="gloss">(' + esc(lab.gloss) + ')</span>';
+    } else {
+      s += ' <span class="gloss unverified">(English gloss not verified)</span>';
+    }
+    return s;
+  }
+
+  var YEAR_CUN = {};
+  C.selector_years.forEach(function(y){
+    YEAR_CUN[y.king + " " + y.year] = {king_cun: y.king_cun, year_cun: y.year_cun, king: y.king, year: y.year};
+  });
+
+  function scopeCunHTML(scope){
+    if (scope === "ALL") return "";
+    var y = YEAR_CUN[scope];
+    if (!y) return "";
+    return ' <span class="cun">' + esc(y.king_cun) + ' ' + esc(y.year_cun) + '</span>';
+  }
+
+  var COMM_TO_GROUP = {};
+  C.groups.forEach(function(g){
+    var mm = g.label.match(/\(([^)]+)\)/);
+    if (mm) mm[1].split(", ").forEach(function(c){ COMM_TO_GROUP[c] = g.id; });
+  });
+
+  var state = {scope: "ALL", month: null, day: null};
+  var loadedRegisters = {};
+  var dayTotalsCache = {};
+  var invIndex = {};
+  C.inventory.forEach(function(e){
+    invIndex[e.king + " " + e.year + "|" + e.month] = e;
+  });
+
+  function groupQty(bucket, grp){ var v = bucket[grp]; return v ? v[1] : 0; }
+  function groupN(bucket, grp){ var v = bucket[grp]; return v ? v[0] : 0; }
+
+  function monthAgg(scope, m){
+    var md = C.monthly_groups[scope][m];
+    var out = {inQ: 0, inN: 0, outQ: 0, outN: 0, trQ: 0, trN: 0, grainN: 0, grainQ: 0};
+    C.groups.forEach(function(g){
+      out.inQ += groupQty(md.receipt, g.id); out.inN += groupN(md.receipt, g.id);
+      out.outQ += groupQty(md.disbursement, g.id); out.outN += groupN(md.disbursement, g.id);
+      out.trQ += groupQty(md.transfer, g.id); out.trN += groupN(md.transfer, g.id);
+    });
+    var gr = (C.grain_monthly[scope] || {})[m];
+    if (gr){ out.grainN = gr[0]; out.grainQ = gr[1]; }
+    return out;
+  }
+
+  function scopeAgg(scope){
+    var tot = {inQ: 0, inN: 0, outQ: 0, outN: 0, trQ: 0, trN: 0, grainN: 0, grainQ: 0, txN: 0};
+    MONTHS.forEach(function(m){
+      var a = monthAgg(scope, m);
+      tot.inQ += a.inQ; tot.inN += a.inN;
+      tot.outQ += a.outQ; tot.outN += a.outN;
+      tot.trQ += a.trQ; tot.trN += a.trN;
+      tot.grainN += a.grainN; tot.grainQ += a.grainQ;
+      tot.txN += a.inN + a.outN + a.trN + a.grainN;
+    });
+    return tot;
+  }
+
+  function stackBar(bucket, maxQty, kind){
+    if (!maxQty) return '<div class="stack"></div>';
+    var segs = C.groups.map(function(g){
+      var q = groupQty(bucket, g.id);
+      if (!q) return "";
+      var color = kind === "in" ? g.in_color : g.out_color;
+      return '<div class="seg" title="' + esc(g.label) + ': ' + fmt(q) + '" style="width:' +
+        (q / maxQty * 100).toFixed(2) + '%;background:' + color + '"></div>';
+    }).join("");
+    return '<div class="stack">' + segs + '</div>';
+  }
+
+  function renderYearList(){
+    var html = '<button class="year-btn all' + (state.scope === "ALL" ? " active" : "") +
+      '" data-scope="ALL">All years (seasonal aggregate)</button>';
+    KING_ORDER.forEach(function(king){
+      var yrs = C.selector_years.filter(function(y){ return y.king === king; });
+      if (!yrs.length) return;
+      html += '<div class="reign-h">' + esc(king) + ' <span class="cun">' +
+        esc(C.king_cun[king]) + '</span></div><div class="year-grid">';
+      yrs.forEach(function(y){
+        var key = king + " " + y.year;
+        html += '<button class="year-btn' + (state.scope === key ? " active" : "") +
+          '" data-scope="' + esc(key) + '">' + y.year +
+          '<br><span class="cun" style="font-size:12px">' + esc(y.year_cun) + '</span></button>';
+      });
+      html += '</div>';
+    });
+    document.getElementById("yearList").innerHTML = html;
+    var btns = document.getElementById("yearList").querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++){
+      btns[i].addEventListener("click", function(){
+        selectScope(this.getAttribute("data-scope"));
+      });
+    }
+  }
+
+  function renderMonthList(){
+    var html = "";
+    MONTHS.forEach(function(m){
+      var a = monthAgg(state.scope, m);
+      var has = (a.inN + a.outN + a.trN + a.grainN) > 0;
+      var totals = has ? fmt(a.inQ) + " / " + fmt(a.outQ) : "no dated record";
+      html += '<button class="month-btn' + (state.month === m ? " active" : "") +
+        '" data-month="' + m + '">' + m + '. ' + monthLabelHTML(m) +
+        '<span class="mt">' + totals + '</span></button>';
+    });
+    document.getElementById("monthList").innerHTML = html;
+    var btns = document.getElementById("monthList").querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++){
+      btns[i].addEventListener("click", function(){
+        selectMonth(parseInt(this.getAttribute("data-month"), 10));
+      });
+    }
+    document.getElementById("navNote").textContent =
+      state.scope === "ALL"
+        ? "Month totals here combine all years. Pick a single year to see the day calendar and the inventory statement for a month."
+        : "Pick a month to see its totals, inventory statement, and day calendar.";
+    renderLeftTotals();
+  }
+
+  function renderLeftTotals(){
+    var el = document.getElementById("leftMonthTotals");
+    if (!el) return;
+    if (state.month === null){
+      var tot = scopeAgg(state.scope);
+      el.innerHTML = '<div class="lt-title">' +
+        (state.scope === "ALL" ? "All years" : esc(state.scope) + scopeCunHTML(state.scope)) +
+        '</div>' +
+        '<div class="lt-row"><span>Inflows</span><span>' + fmt(tot.inQ) + ' head</span></div>' +
+        '<div class="lt-row"><span>Outflows</span><span>' + fmt(tot.outQ) + ' head</span></div>' +
+        '<div class="lt-row"><span>Transfers</span><span>' + fmt(tot.trQ) + ' head</span></div>' +
+        '<div class="lt-row"><span>Grain</span><span>' + fmt(tot.grainQ) + ' sila</span></div>';
+      return;
+    }
+    var m = state.month;
+    var a = monthAgg(state.scope, m);
+    var lab = C.month_labels[String(m)];
+    el.innerHTML = '<div class="lt-title">' + m + '. <span class="cun">' + esc(lab.cun) +
+      '</span> ' + esc(lab.trans) + '</div>' +
+      '<div class="lt-row"><span>Inflows</span><span>' + fmt(a.inQ) + ' head (' + fmt(a.inN) + ')</span></div>' +
+      '<div class="lt-row"><span>Outflows</span><span>' + fmt(a.outQ) + ' head (' + fmt(a.outN) + ')</span></div>' +
+      '<div class="lt-row"><span>Net</span><span>' + ((a.inQ - a.outQ) >= 0 ? "+" : "") + fmt(a.inQ - a.outQ) + ' head</span></div>' +
+      '<div class="lt-row"><span>Transfers</span><span>' + fmt(a.trQ) + ' head (' + fmt(a.trN) + ')</span></div>' +
+      (a.grainQ > 0 ? '<div class="lt-row"><span>Grain</span><span>' + fmt(a.grainQ) + ' sila</span></div>' : '');
+  }
+
+  function renderCards(){
+    var tot = scopeAgg(state.scope);
+    var net = tot.inQ - tot.outQ;
+    var cov;
+    if (state.scope === "ALL"){
+      cov = fmt(tot.txN) + " of 59,586 transactions charted to a month";
+    } else {
+      var t = C.year_totals[state.scope] || {};
+      var allN = (t.receipt ? t.receipt[0] : 0) + (t.disbursement ? t.disbursement[0] : 0) +
+        (t.transfer ? t.transfer[0] : 0);
+      cov = fmt(tot.txN) + " of " + fmt(allN) + " transactions in this year charted to a month";
+    }
+    var cards = [
+      {lbl: "Inflows, livestock", val: fmt(tot.inQ) + " head", sub: fmt(tot.inN) + " receipts", cls: "green"},
+      {lbl: "Outflows, livestock", val: fmt(tot.outQ) + " head", sub: fmt(tot.outN) + " disbursements", cls: "red"},
+      {lbl: "Net (in minus out)", val: (net >= 0 ? "+" : "") + fmt(net) + " head", sub: "outflows exceed inflows in this view", cls: net >= 0 ? "green" : "red"},
+      {lbl: "Transactions charted", val: fmt(tot.txN), sub: cov, cls: "blue"},
+      {lbl: "Transfers (not plotted)", val: fmt(tot.trQ) + " head", sub: fmt(tot.trN) + " internal moves", cls: "blue"}
+    ];
+    document.getElementById("cards").innerHTML = cards.map(function(c){
+      return '<div class="card"><div class="lbl">' + c.lbl + '</div><div class="val ' + c.cls + '">' +
+        c.val + '</div><div class="sub">' + c.sub + '</div></div>';
+    }).join("");
+  }
+
+  function renderChart(){
+    var scope = state.scope;
+    var data = C.monthly_groups[scope];
+    var maxQty = 0;
+    MONTHS.forEach(function(m){
+      C.groups.forEach(function(g){
+        maxQty = Math.max(maxQty, groupQty(data[m].receipt, g.id),
+          groupQty(data[m].disbursement, g.id));
+      });
+    });
+    var title = scope === "ALL" ? "All years, by month" : scope + scopeCunHTML(scope) + ", by month";
+    document.getElementById("chartTitle").innerHTML = title;
+
+    document.getElementById("legend").innerHTML =
+      '<span style="margin-right:10px">Stacked by material:</span>' +
+      C.groups.map(function(g){
+        return '<span style="margin-right:14px"><span class="sw" style="background:' + g.in_color +
+          '"></span><span class="sw" style="background:' + g.out_color + '"></span>' +
+          esc(g.label) + '</span>';
+      }).join("");
+
+    var totIn = 0, totOut = 0, totInN = 0, totOutN = 0, totTr = 0, totTrN = 0;
+    var rows = MONTHS.map(function(m){
+      var a = monthAgg(scope, m);
+      totIn += a.inQ; totInN += a.inN;
+      totOut += a.outQ; totOutN += a.outN;
+      totTr += a.trQ; totTrN += a.trN;
+      var has = (a.inN + a.outN + a.trN + a.grainN) > 0;
+      var mNet = a.inQ - a.outQ;
+      var netCls = mNet >= 0 ? "net-pos" : "net-neg";
+      var grainTag = a.grainQ > 0 ? '<div class="grain-note">plus ' + fmt(a.grainQ) + ' sila grain, not plotted</div>' : '';
+      var inCell = has
+        ? '<div class="bar-cell">' + stackBar(data[m].receipt, maxQty, "in") +
+          '<div class="bar-num">' + fmt(a.inQ) + '<span class="cnt">' + fmt(a.inN) + ' receipts</span></div></div>' + grainTag
+        : '<span class="grain-note">no dated transactions</span>';
+      var outCell = has
+        ? '<div class="bar-cell">' + stackBar(data[m].disbursement, maxQty, "out") +
+          '<div class="bar-num">' + fmt(a.outQ) + '<span class="cnt">' + fmt(a.outN) + ' disbursements</span></div></div>'
+        : '<span class="grain-note">no dated transactions</span>';
+      return '<tr class="clickable-row' + (state.month === m ? " sel-row" : "") + '" data-month="' + m + '">' +
+        '<td><strong>' + m + '. ' + monthLabelHTML(m) + '</strong></td>' +
+        '<td>' + inCell + '</td><td>' + outCell + '</td>' +
+        '<td class="num ' + netCls + '">' + (has ? (mNet >= 0 ? "+" : "") + fmt(mNet) : "") + '</td>' +
+        '<td class="num">' + (has ? fmt(a.trQ) + '<span class="cnt" style="display:block;font-size:11px;color:var(--muted)">' + fmt(a.trN) + ' transfers</span>' : "") + '</td></tr>';
+    }).join("");
+    var net = totIn - totOut;
+    rows += '<tr class="total"><td>Total</td>' +
+      '<td class="num">' + fmt(totIn) + ' head (' + fmt(totInN) + ')</td>' +
+      '<td class="num">' + fmt(totOut) + ' head (' + fmt(totOutN) + ')</td>' +
+      '<td class="num ' + (net >= 0 ? "net-pos" : "net-neg") + '">' + (net >= 0 ? "+" : "") + fmt(net) + '</td>' +
+      '<td class="num">' + fmt(totTr) + ' head (' + fmt(totTrN) + ')</td></tr>';
+    var tb = document.getElementById("tbody");
+    tb.innerHTML = rows;
+    var trs = tb.querySelectorAll("tr.clickable-row");
+    for (var i = 0; i < trs.length; i++){
+      trs[i].addEventListener("click", function(){
+        selectMonth(parseInt(this.getAttribute("data-month"), 10));
+      });
+    }
+    var tot = scopeAgg(scope);
+    document.getElementById("grainNote").textContent =
+      "Grain and flour receipts are measured in sila, not head, so they are not plotted. " +
+      "In this view they total " + fmt(tot.grainN) + " receipts and " + fmt(tot.grainQ) +
+      " sila. Across the whole ledger they are 12 receipts and 32,160 sila.";
+  }
+
+  function regVar(scope){
+    return window["REGISTER_" + C.reg_files[scope].replace(/-/g, "_")] || {};
+  }
+
+  function loadRegister(scope){
+    if (loadedRegisters[scope]) return Promise.resolve();
+    return new Promise(function(resolve, reject){
+      var s = document.createElement("script");
+      s.src = "data/register/" + C.reg_files[scope] + ".js";
+      s.onload = function(){ loadedRegisters[scope] = true; resolve(); };
+      s.onerror = function(){ reject(new Error("register file failed to load")); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function dayTotals(scope){
+    if (dayTotalsCache[scope]) return dayTotalsCache[scope];
+    var reg = regVar(scope);
+    var out = {};
+    Object.keys(reg).forEach(function(dk){
+      var t = {inQ: 0, outQ: 0, n: 0, inN: 0, outN: 0, trQ: 0, trN: 0,
+               inGroups: {}, outGroups: {}};
+      reg[dk].forEach(function(r){
+        t.n++;
+        var grp = COMM_TO_GROUP[r[3]] || null;
+        if (r[2] === "r"){
+          t.inQ += r[4]; t.inN++;
+          if (grp){ var b = t.inGroups[grp] || [0, 0]; b[0]++; b[1] += r[4]; t.inGroups[grp] = b; }
+        } else if (r[2] === "d"){
+          t.outQ += r[4]; t.outN++;
+          if (grp){ var b2 = t.outGroups[grp] || [0, 0]; b2[0]++; b2[1] += r[4]; t.outGroups[grp] = b2; }
+        } else { t.trQ += r[4]; t.trN++; }
+      });
+      out[dk] = t;
+    });
+    dayTotalsCache[scope] = out;
+    return out;
+  }
+
+  function miniStackBar(bucket, maxQty, kind){
+    if (!maxQty) return "";
+    var segs = C.groups.map(function(g){
+      var q = groupQty(bucket, g.id);
+      if (!q) return "";
+      var color = kind === "in" ? g.in_color : g.out_color;
+      return '<div class="seg" title="' + esc(g.label) + ': ' + fmt(q) + '" style="width:' +
+        (q / maxQty * 100).toFixed(2) + '%;background:' + color + '"></div>';
+    }).join("");
+    if (!segs) return "";
+    return '<div class="stack mini">' + segs + '</div>';
+  }
+
+  function renderMonthPanel(){
+    var panel = document.getElementById("monthPanel");
+    if (state.month === null){ panel.hidden = true; return; }
+    panel.hidden = false;
+    var m = state.month;
+    var a = monthAgg(state.scope, m);
+    var has = (a.inN + a.outN + a.trN + a.grainN) > 0;
+    var title = state.scope === "ALL"
+      ? "All years, month " + m + " (" + monthLabelHTML(m) + ")"
+      : state.scope + scopeCunHTML(state.scope) + ", month " + m + " (" + monthLabelHTML(m) + ")";
+    document.getElementById("monthTitle").innerHTML = title;
+    var nd = (C.day_nodata[state.scope] || {})[m] || {"receipt": {}, "disbursement": {}, "transfer": {}};
+    var ndN = 0, ndQ = 0;
+    ["receipt", "disbursement", "transfer"].forEach(function(typ){
+      Object.keys(nd[typ]).forEach(function(g){ ndN += nd[typ][g][0]; ndQ += nd[typ][g][1]; });
+    });
+    document.getElementById("monthSub").textContent =
+      has
+        ? "Inflows " + fmt(a.inQ) + " head (" + fmt(a.inN) + " receipts), outflows " +
+          fmt(a.outQ) + " head (" + fmt(a.outN) + " disbursements), transfers " +
+          fmt(a.trQ) + " head (" + fmt(a.trN) + " moves). " +
+          (ndN > 0 ? fmt(ndN) + " of these transactions carry a month but no day, so they are in the month totals but not in the day grid below." : "Every transaction in this month carries a day.")
+        : "No transactions are dated to this month in this view.";
+
+    var body = "";
+    if (!has){
+      body = '<p class="desc">Nothing to show for this month. That means no dated record survives, not that nothing happened.</p>';
+      document.getElementById("monthBody").innerHTML = body;
+      return;
+    }
+
+    if (state.scope !== "ALL"){
+      var inv = invIndex[state.scope + "|" + m];
+      if (inv){
+        var rows = C.groups.map(function(g){
+          var v = inv.groups[g.id];
+          var net = v.in - v.out;
+          return '<tr><td>' + esc(g.label) + '</td>' +
+            '<td class="num">' + fmt(v.open) + '</td>' +
+            '<td class="num">' + fmt(v.in) + '</td>' +
+            '<td class="num">' + fmt(v.out) + '</td>' +
+            '<td class="num ' + (net >= 0 ? "net-pos" : "net-neg") + '">' + (net >= 0 ? "+" : "") + fmt(net) + '</td>' +
+            '<td class="num ' + (v.close >= 0 ? "" : "net-neg") + '">' + fmt(v.close) + '</td></tr>';
+        }).join("");
+        var tOpen = 0, tIn = 0, tOut = 0, tClose = 0;
+        C.groups.forEach(function(g){
+          var v = inv.groups[g.id];
+          tOpen += v.open; tIn += v.in; tOut += v.out; tClose += v.close;
+        });
+        rows += '<tr class="total"><td>Total livestock</td>' +
+          '<td class="num">' + fmt(tOpen) + '</td><td class="num">' + fmt(tIn) + '</td>' +
+          '<td class="num">' + fmt(tOut) + '</td>' +
+          '<td class="num ' + ((tIn - tOut) >= 0 ? "net-pos" : "net-neg") + '">' + ((tIn - tOut) >= 0 ? "+" : "") + fmt(tIn - tOut) + '</td>' +
+          '<td class="num ' + (tClose >= 0 ? "" : "net-neg") + '">' + fmt(tClose) + '</td></tr>';
+        rows += '<tr><td>Grain (sila, not head)</td>' +
+          '<td class="num">' + fmt(inv.grain.open) + '</td>' +
+          '<td class="num">' + fmt(inv.grain.in) + '</td>' +
+          '<td class="num">0</td>' +
+          '<td class="num net-pos">+' + fmt(inv.grain.in) + '</td>' +
+          '<td class="num">' + fmt(inv.grain.close) + '</td></tr>';
+        body += '<h3 style="margin-top:4px">Monthly inventory statement</h3>' +
+          '<p class="desc">Opening stock plus inflows minus outflows equals closing stock, per material. ' +
+          'The opening stock is unknown: the archive starts mid-stream, so the earliest balances are unreliable. ' +
+          'Receipts survive at a lower rate than disbursements, so the computed closing stock understates what was on hand. ' +
+          'Where the closing balance is negative, the record is incomplete: the office cannot have disbursed animals it never received. ' +
+          'A negative balance measures missing receipts, not an overdraft.</p>' +
+          '<table class="rep"><thead><tr><th>Material</th><th class="num">Opening</th>' +
+          '<th class="num">Inflows</th><th class="num">Outflows</th><th class="num">Net</th>' +
+          '<th class="num">Closing</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      }
+
+      body += '<h3 style="margin-top:20px">Days of the month</h3>' +
+        '<p class="desc">The Ur III month has 30 days, shown here in three rows of ten, labeled Period 1, ' +
+        'Period 2, and Period 3. The periods are a display convention only: the Ur III calendar has no ' +
+        'attested 7-day week, so no weekday is assigned to any date. Each day box shows its Roman numeral ' +
+        'with the cuneiform number beside it, and a small green and red bar for that day\'s inflows and ' +
+        'outflows. Days with no dated transactions are shown as empty, not as zero activity.</p>' +
+        '<div id="dayGridWrap"><p class="desc">Loading the day register...</p></div>';
+      document.getElementById("monthBody").innerHTML = body;
+      loadRegister(state.scope).then(function(){
+        if (state.month !== m || state.scope === "ALL") return;
+        renderDayGrid();
+      }).catch(function(){
+        var w = document.getElementById("dayGridWrap");
+        if (w) w.innerHTML = '<p class="desc">The day register for this year could not be loaded.</p>';
+      });
+    } else {
+      body += '<p class="desc">This month combines all years, so there is no single day calendar for it. ' +
+        'Pick a single year on the left to see the days of this month and the monthly inventory statement.</p>';
+      document.getElementById("monthBody").innerHTML = body;
+    }
+  }
+
+  function renderDayGrid(){
+    var wrap = document.getElementById("dayGridWrap");
+    if (!wrap) return;
+    var m = state.month;
+    var totals = dayTotals(state.scope);
+    var maxIn = 0, maxOut = 0;
+    Object.keys(totals).forEach(function(dk){
+      if (parseInt(dk.split("|")[0], 10) !== m) return;
+      maxIn = Math.max(maxIn, totals[dk].inQ);
+      maxOut = Math.max(maxOut, totals[dk].outQ);
+    });
+    var periods = [[1, 10, "Period 1"], [11, 20, "Period 2"], [21, 30, "Period 3"]];
+    var html = "";
+    periods.forEach(function(p){
+      var cells = "";
+      for (var d = p[0]; d <= p[1]; d++){
+        var t = totals[m + "|" + d];
+        var num = roman(d) + ' <span class="cun">' + cunNum(d) + '</span>';
+        if (!t){
+          cells += '<div class="day-cell empty" data-day="' + d + '"><div class="dnum">' + num +
+            '</div><div class="dnone">no dated record</div></div>';
+        } else {
+          var mini = '<div class="day-mini">' +
+            miniStackBar(t.inGroups, maxIn, "in") +
+            miniStackBar(t.outGroups, maxOut, "out") + '</div>';
+          cells += '<div class="day-cell' + (state.day === d ? " sel" : "") + '" data-day="' + d + '">' +
+            '<div class="dnum">' + num + '</div>' +
+            '<div class="din">+' + fmt(t.inQ) + '</div>' +
+            '<div class="dout">-' + fmt(t.outQ) + '</div>' + mini +
+            '<div class="dcnt">' + fmt(t.n) + ' transactions</div></div>';
+        }
+      }
+      html += '<div class="period-label">' + p[2] + '</div><div class="day-grid">' + cells + '</div>';
+    });
+    wrap.innerHTML = html;
+    var els = wrap.querySelectorAll(".day-cell");
+    for (var i = 0; i < els.length; i++){
+      els[i].addEventListener("click", function(){
+        selectDay(parseInt(this.getAttribute("data-day"), 10));
+      });
+    }
+  }
+
+  function renderDayPanel(){
+    var panel = document.getElementById("dayPanel");
+    if (state.day === null || state.month === null || state.scope === "ALL"){
+      panel.hidden = true;
+      return;
+    }
+    panel.hidden = false;
+    var m = state.month, d = state.day;
+    document.getElementById("dayTitle").innerHTML =
+      state.scope + scopeCunHTML(state.scope) + ", month " + m + " (" + monthLabelHTML(m) +
+      "), day " + roman(d) + ' <span class="cun">' + cunNum(d) + '</span>';
+    var reg = regVar(state.scope);
+    var rows = reg[m + "|" + d] || [];
+    if (!rows.length){
+      document.getElementById("daySub").textContent =
+        "No transactions are dated to this day. That means no dated record survives for the day, not that nothing happened.";
+      document.getElementById("dayBody").innerHTML = "";
+      return;
+    }
+    var agg = {receipt: {}, disbursement: {}, transfer: {}};
+    var inQ = 0, inN = 0, outQ = 0, outN = 0, trQ = 0, trN = 0;
+    var commToGroup = COMM_TO_GROUP;
+    rows.forEach(function(r){
+      var grp = commToGroup[r[3]] || null;
+      var typ = r[2] === "r" ? "receipt" : (r[2] === "d" ? "disbursement" : "transfer");
+      if (!grp) return;
+      var b = agg[typ][grp] || [0, 0];
+      b[0]++; b[1] += r[4];
+      agg[typ][grp] = b;
+      if (r[2] === "r"){ inQ += r[4]; inN++; }
+      else if (r[2] === "d"){ outQ += r[4]; outN++; }
+      else { trQ += r[4]; trN++; }
+    });
+    var maxQty = 0;
+    C.groups.forEach(function(g){
+      maxQty = Math.max(maxQty, (agg.receipt[g.id] || [0, 0])[1],
+        (agg.disbursement[g.id] || [0, 0])[1]);
+    });
+    document.getElementById("daySub").textContent =
+      "Inflows " + fmt(inQ) + " head (" + fmt(inN) + " receipts), outflows " +
+      fmt(outQ) + " head (" + fmt(outN) + " disbursements), transfers " +
+      fmt(trQ) + " head (" + fmt(trN) + " moves). Grain on this day is listed in the register, not plotted.";
+    var body = '<div class="bar-cell" style="margin-bottom:4px"><span style="width:70px;font-size:12.5px;color:var(--muted)">Inflows</span>' +
+      stackBar(agg.receipt, maxQty, "in") +
+      '<div class="bar-num">' + fmt(inQ) + '<span class="cnt">' + fmt(inN) + ' receipts</span></div></div>' +
+      '<div class="bar-cell" style="margin-bottom:14px"><span style="width:70px;font-size:12.5px;color:var(--muted)">Outflows</span>' +
+      stackBar(agg.disbursement, maxQty, "out") +
+      '<div class="bar-num">' + fmt(outQ) + '<span class="cnt">' + fmt(outN) + ' disbursements</span></div></div>';
+    body += '<p class="desc">The original text is the ATF line for the clause, converted to cuneiform ' +
+      'where the sign mapping is certain. Where a reading is ambiguous, damaged, or unmapped, the cell shows ' +
+      'the ATF transliteration instead, in monospace type, rather than a guessed sign.</p>' +
+      '<table class="rep"><thead><tr><th>Tablet</th><th>Type</th><th>From</th><th>To</th>' +
+      '<th>Commodity</th><th class="num">Qty</th><th>Original text</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      var orig = r[9] === 1
+        ? '<span class="cun orig-cun" title="Cuneiform, converted from ATF">' + esc(r[8]) + '</span>'
+        : '<span class="orig-atf" title="ATF transliteration; not converted to cuneiform">' + esc(r[8]) + '</span>';
+      body += '<tr><td><a href="https://cdli.earth/' + esc(r[1]) + '" target="_blank" rel="noopener">' + esc(r[1]) + '</a></td>' +
+        '<td><span class="badge ' + TYPE_LABEL[r[2]] + '">' + TYPE_LABEL[r[2]] + '</span></td>' +
+        '<td>' + esc(r[5]) + '</td><td>' + esc(r[6]) + '</td>' +
+        '<td>' + esc(r[3]) + '</td><td class="num">' + fmt(r[4]) + '</td><td>' + orig + '</td></tr>';
+    });
+    body += '</tbody></table>';
+    document.getElementById("dayBody").innerHTML = body;
+  }
+
+  function renderCaveats(){
+    var cov = C.coverage;
+    var pctMonth = (cov.charted_month_n / 59586 * 100).toFixed(1);
+    var pctDay = (cov.full_dated_n / 59586 * 100).toFixed(1);
+    var noMonth = 59586 - cov.charted_month_n;
+    document.getElementById("caveats").innerHTML =
+      "<strong>Coverage.</strong> The monthly chart covers " + fmt(cov.charted_month_n) +
+      " of 59,586 transactions (" + pctMonth + " percent). " + fmt(cov.full_dated_n) +
+      " of them (" + pctDay + " percent) also carry a day, so they appear in the day calendar. " +
+      fmt(cov.nodata_n) + " transactions carry a month but no day and sit in the month totals only. " +
+      fmt(noMonth) + " transactions carry no month at all and appear in no chart. The seasonal pattern is drawn from the dated 90 percent, not the whole archive.<br><br>" +
+      "<strong>Days.</strong> Ur III administrative months have 30 days. Day 0 in the database means no day " +
+      "recorded, and two tablets carry day 32 and 34, which are counted as no valid day. Days with no dated " +
+      "transactions are shown as empty, not as zero activity. The day grid is three rows of ten days, " +
+      "labeled Period 1, Period 2, and Period 3. The periods are a display convention only.<br><br>" +
+      "<strong>Intercalary month.</strong> No tablet in the ledger is dated to the intercalary month diri " +
+      "(month 13 count is 0). Month 0, on 758 tablets, is a missing-month sentinel, not an intercalary month. " +
+      "Day 0, on 5,026 tablets, is a missing-day sentinel. The phrase iti diri occurs 292 times in the ATF, " +
+      "always as iti diri followed by a month name; the parser folds those into that month, so no tablet is " +
+      "dated to a standalone month 13.<br><br>" +
+      "<strong>Month names.</strong> Month labels use the project's Reichskalender set: English gloss, " +
+      "transliteration with subscript digits, and Unicode cuneiform with the ITI determinative. Drehem month " +
+      "order and names shifted over time; after Šū-Suen year 3 the first month became še-sag₁₁-ku₅, so period " +
+      "variants exist. Months 9, 10, and 11 carry no verified English gloss and are shown as transliteration " +
+      "plus cuneiform only. Year headings give the king's name and the regnal year numeral in cuneiform; the " +
+      "full year-name formula is an event name, not a number, so it is not shown.<br><br>" +
+      "<strong>Weekdays.</strong> There is no attested 7-day week in this calendar. The day grid uses no " +
+      "7-day columns and assigns no weekday to any date.<br><br>" +
+      "<strong>Original text.</strong> The day register shows the ATF line for each clause, converted to " +
+      "cuneiform where the sign mapping is certain (88.4 percent of register rows). Where a reading is " +
+      "ambiguous, damaged, uncertain, or unmapped, the cell shows the ATF transliteration instead. " +
+      "Quantities written with gesz'u (600) are not rendered in cuneiform: the ledger's parser undercounts " +
+      "them, so a rendered numeral would disagree with the quantity column. Those rows stay in ATF.<br><br>" +
+      "<strong>Fonts.</strong> Cuneiform on this page uses Noto Sans Cuneiform, bundled with the page " +
+      "under webapp/fonts/ so it renders without system fonts. Noto Sans Cuneiform is licensed under the " +
+      "SIL Open Font License 1.1. Transliteration is always shown alongside the cuneiform as a fallback.<br><br>" +
+      "<strong>Units.</strong> Bars are head of livestock. The ledger receipt total of 329,036 also includes " +
+      "32,160 sila of grain and flour on 12 receipts, which are listed separately and not plotted, because sila " +
+      "and head are different units. Livestock receipts total 296,876 head. Commodity groups: sheep (udu, u8, sila4), " +
+      "goats (masz2, masz-da3, kir11, ud5), cattle (gu4, ab2, amar, gukkal), other animals (lulim, szeg9-bar, uz, dara4).<br><br>" +
+      "<strong>Inventory.</strong> The running balance starts at zero before the first month of the archive " +
+      "(Sulgi 26) and is carried forward month by month. The opening stock is unknown because the archive " +
+      "starts mid-stream, so the earliest balances are unreliable. Receipts survive at a lower rate than " +
+      "disbursements, so the computed closing stock understates what was on hand, and it ends negative, " +
+      "which is a measure of missing receipts, not an overdraft. The series covers the four reigns only; " +
+      "tablets dated to year 0 or to the placeholder king are in the monthly chart but cannot be placed " +
+      "in the chronological series.<br><br>" +
+      "<strong>Reconciliation.</strong> Daily sums plus no-day sums equal the monthly totals in " +
+      "monthly-aggregates.csv for every year and month. Monthly receipts plus excluded receipts equal the " +
+      "ledger total: 258,851 livestock head charted plus 38,025 livestock head with no month equals 296,876, " +
+      "plus 32,160 sila of grain equals 329,036. Amar-Suen year 5 reconciles exactly: receipts 25,418, " +
+      "disbursements 54,351, transfers 4,264. Quantities are reconstructed from surviving records, " +
+      "not independently verified economic events.";
+  }
+
+  function renderAll(){
+    renderYearList();
+    renderMonthList();
+    renderCards();
+    renderChart();
+    renderMonthPanel();
+    renderDayPanel();
+  }
+
+  function selectScope(scope){
+    state.scope = scope;
+    state.month = null;
+    state.day = null;
+    renderAll();
+  }
+
+  function selectMonth(m){
+    state.month = m;
+    state.day = null;
+    renderYearList();
+    renderMonthList();
+    renderChart();
+    renderMonthPanel();
+    renderDayPanel();
+    var mp = document.getElementById("monthPanel");
+    if (mp && !mp.hidden) mp.scrollIntoView({behavior: "smooth", block: "start"});
+  }
+
+  function selectDay(d){
+    state.day = d;
+    renderDayGrid();
+    renderDayPanel();
+    var dp = document.getElementById("dayPanel");
+    if (dp && !dp.hidden) dp.scrollIntoView({behavior: "smooth", block: "start"});
+  }
+
+  var landingEntered = false;
+  var animTimers = [];
+
+  function enterInterface(){
+    animTimers.forEach(function(t){ clearTimeout(t); });
+    animTimers = [];
+    var landing = document.getElementById("landing");
+    var app = document.getElementById("app");
+    if (landing) landing.style.display = "none";
+    if (app) app.hidden = false;
+    landingEntered = true;
+    window.scrollTo(0, 0);
+  }
+
+  function playEntryAnimation(){
+    if (landingEntered) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      enterInterface();
+      return;
+    }
+    var layer = document.getElementById("animLayer");
+    var hotspot = document.getElementById("zigHotspot");
+    if (!layer) { enterInterface(); return; }
+    if (hotspot) hotspot.disabled = true;
+    var signs = [0x12226, 0x12195, 0x12165, 0x1211E, 0x122DB, 0x122E2, 0x122DE, 0x120B5,
+      0x122D7, 0x121B0, 0x12248, 0x120FB, 0x121A5, 0x1202D, 0x12239, 0x121EF,
+      0x121AC, 0x12033, 0x12083, 0x12000, 0x120F6, 0x12313, 0x1207A, 0x1200A,
+      0x12369, 0x122BA, 0x122FB, 0x12317].map(function(cp){ return String.fromCodePoint(cp); });
+    var tablets = [];
+    for (var i = 0; i < 10; i++){
+      var el = document.createElement("div");
+      el.className = "anim-tablet cun";
+      el.textContent = signs[i % signs.length];
+      el.style.left = "49%";
+      el.style.top = "23%";
+      layer.appendChild(el);
+      tablets.push(el);
+    }
+    void layer.offsetWidth;
+    tablets.forEach(function(el, i){
+      var angle = (i / tablets.length) * Math.PI * 2;
+      var dist = 120 + (i % 3) * 40;
+      var dx = Math.cos(angle) * dist;
+      var dy = Math.sin(angle) * dist - 40;
+      var rot = (i % 2 === 0 ? 1 : -1) * (25 + i * 8);
+      el.style.transform = "translate(" + dx + "px," + dy + "px) rotate(" + rot + "deg) scale(0.7)";
+      el.style.opacity = "0";
+    });
+    animTimers.push(setTimeout(function(){
+      tablets.forEach(function(el){ if (el.remove) el.remove(); });
+      var chips = [];
+      for (var m = 1; m <= 12; m++){
+        var lab = C.month_labels[String(m)];
+        var chip = document.createElement("div");
+        chip.className = "anim-chip";
+        chip.innerHTML = '<span class="cun">' + esc(lab.cun) + '</span> ' + esc(lab.trans);
+        chip.style.left = "49%";
+        chip.style.top = "23%";
+        layer.appendChild(chip);
+        chips.push(chip);
+      }
+      void layer.offsetWidth;
+      chips.forEach(function(el, i){
+        var angle = (i / chips.length) * Math.PI * 2;
+        var dist = 160 + (i % 4) * 30;
+        var dx = Math.cos(angle) * dist;
+        var dy = Math.sin(angle) * dist;
+        el.style.transform = "translate(" + dx + "px," + dy + "px)";
+        el.style.opacity = "0";
+      });
+    }, 1150));
+    animTimers.push(setTimeout(function(){ enterInterface(); }, 2300));
+  }
+
+  var hotspotBtn = document.getElementById("zigHotspot");
+  if (hotspotBtn) hotspotBtn.addEventListener("click", playEntryAnimation);
+  var enterBtn = document.getElementById("enterLink");
+  if (enterBtn) enterBtn.addEventListener("click", enterInterface);
+
+  renderYearList();
+  renderMonthList();
+  renderCards();
+  renderChart();
+  renderCaveats();
+})();
+</script>
+</body>
+</html>
