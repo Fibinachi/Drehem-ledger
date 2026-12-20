@@ -4,6 +4,8 @@
 
 Follow the analysis: [GRID Keeper](https://gridkeeper.substack.com/), a 14QBD273 project.
 
+**Expanded October 2026:** two additional archives — **Umma** (30,411 tablets, grain and labor administration) and **Girsu** (25,094 tablets, mixed provincial economy with pre-Ur III chronology). Cross-archive entity resolution identifies **973 officials** appearing in multiple archives. See `docs/three-archives.md` for the full analysis.
+
 Drehem (ancient Puzriš-Dagan) was the central clearinghouse for livestock in the Ur III empire (~2100–2000 BCE). Over 15,000 administrative tablets survive, scattered across forty museums after the site was looted from 1909 onward. This project parses them as filled forms and reconstructs the archive as a unified ledger: who received what, who disbursed what, and whether the books balance.
 
 ## The headline finding
@@ -15,6 +17,11 @@ They don't balance, but the gap is partly us, not just them. The digitized recor
 - **15,750** tablets parsed (93.7% date coverage)
 - **59,586** transactions (38,315 disbursements · 19,651 receipts · 1,620 transfers)
 - **4,242** entities
+
+**Three archives combined** (~71,000 tablets, ~168,000 transactions):
+- **Umma**: 30,411 tablets · 53,580 transactions · grain, land, labor
+- **Girsu**: 25,094 tablets · 55,506 transactions · mixed economy, deeper chronology
+- **973** cross-archive officials identified across all three archives
 - **296,876** animals received vs **574,891** disbursed
 - **37,711** animals to Nanna's temple account (deity ranking reproduces the Ur III pantheon unprompted)
 
@@ -50,8 +57,11 @@ Negative = missing inflow records (the archival-formation signal), not debt.
 |---|---|
 | `Drehem_Ledger.xlsx` | 7-sheet workbook (download to view) |
 | `ledger.db` | SQLite database — 59,586 transactions, 4,242 entities |
+| `archives/umma/umma-ledger.db` | Umma parsed database — 53,580 transactions, 7,142 entities |
+| `archives/girsu/girsu-ledger.db` | Girsu parsed database — 55,506 transactions, 8,633 entities |
+| `archives/cross-archive/` | Cross-archive entity resolution (973 unified identities, 3 rounds; .md reports in repo, .db files local-only pending binary push route) |
 | `webapp/` | QuickBooks-style browser app (open `index.html`, no server needed) |
-| `docs/` | Forensic audit report, literature reviews, parser methodology |
+| `docs/` | Forensic audit report, literature reviews, parser methodology, three-archive analysis |
 | `scripts/` | Parser, ledger builder, analysis scripts |
 
 ## Method
